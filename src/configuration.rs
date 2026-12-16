@@ -39,11 +39,19 @@ pub struct NetworkSettings {
     /// Port for the Prometheus metrics server (default 9090).
     #[serde(default = "default_metrics_port")]
     pub port_metrics: u16,
+    /// Whether the Prometheus metrics server is enabled (default true).
+    #[serde(default = "default_true")]
+    pub enable_metrics: bool,
 }
 
 /// Default value for the metrics port.
 fn default_metrics_port() -> u16 {
     9090
+}
+
+/// Default value for the metrics server enable flag.
+fn default_true() -> bool {
+    true
 }
 
 /// Full application configuration.
@@ -85,6 +93,13 @@ impl Configuration {
         } else {
             None
         }
+    }
+
+    /// Returns whether the Prometheus metrics server is enabled.
+    ///
+    /// Defaults to `true` when `enable_metrics` is not set in the configuration.
+    pub fn metrics_enabled(&self) -> bool {
+        self.network.enable_metrics
     }
 
     /// Validates the configuration against the selected mode.
