@@ -143,11 +143,13 @@ async fn main() {
     info!("iog started in mode: {}", mode);
     println!("iog is running in mode: {}", mode);
 
-    // Initialize and start the Prometheus metrics server.
-    let metrics_port = config.metrics_port().unwrap_or(metrics::DEFAULT_METRICS_PORT);
-    tokio::spawn(async move {
-        metrics::start_metrics_server(metrics_port).await;
-    });
+    // Initialize and start the Prometheus metrics server (if enabled).
+    if config.metrics_enabled() {
+        let metrics_port = config.metrics_port().unwrap_or(metrics::DEFAULT_METRICS_PORT);
+        tokio::spawn(async move {
+            metrics::start_metrics_server(metrics_port).await;
+        });
+    }
 
     // Start the gateway in the selected mode with graceful shutdown support.
     match mode {
