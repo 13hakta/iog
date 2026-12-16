@@ -48,9 +48,10 @@ mode = "server"
 key = "your-secret-key"
 
 [network]
-port_app = 8080      # Port for local applications
-port_gw = 9000       # Port for remote gateway clients
-port_metrics = 9090  # Prometheus metrics port
+port_app = 8080        # Port for local applications
+port_gw = 9000         # Port for remote gateway clients
+port_metrics = 9090    # Prometheus metrics port
+enable_metrics = true  # Enable/disable the metrics server (default: true)
 ```
 
 ### Client Mode
@@ -66,6 +67,7 @@ port_gw = 9000
 host_app = "localhost"
 port_app = 8080
 port_metrics = 9090
+enable_metrics = true
 ```
 
 ## Runtime Commands
@@ -94,7 +96,30 @@ GW state: CONNECTED
 
 ## Prometheus Metrics
 
-iog exposes metrics at `http://localhost:9090/metrics`.
+By default, the metrics server is enabled and exposes metrics at `http://localhost:9090/metrics`.
+
+### Disabling the Metrics Server
+
+If you do not need Prometheus monitoring (e.g. in local development or resource-constrained environments), you can disable the metrics server entirely with the `enable_metrics` option in the `[network]` section:
+
+```ini
+[network]
+enable_metrics = false
+```
+
+or in TOML:
+
+```toml
+[network]
+enable_metrics = false
+```
+
+When `enable_metrics = false`:
+- The HTTP server on the metrics port is **not started**
+- Port 9090 (or `port_metrics`) remains free for other applications
+- A message `Prometheus metrics server is disabled by configuration` is logged at startup
+
+If the option is omitted, the metrics server is enabled by default (`enable_metrics = true`).
 
 ### Available Metrics
 
